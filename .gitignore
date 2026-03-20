@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+*.log
+
+# Virtual environments
+env/
+.venv/
+venv/
+
+# Django local database and media artifacts
+db.sqlite3
+media/videos/
+media/verified_videos/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
