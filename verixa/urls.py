@@ -22,9 +22,12 @@ from verifier import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', views.upload_video, name='home'),
-    path('capture/', views.capture_video, name='capture_video'),
-    path('reverify/', views.reverify_video, name='reverify_video'),
+    path('', views.home_page, name='home'),
+    path('upload/', views.upload_video, name='upload_video'),
+    path('capture/', views.capture_page, name='capture_page'),
+    path('tamper-check/', views.tamper_check_page, name='tamper_page'),
+    path('api/capture/', views.capture_video, name='capture_video'),
+    path('api/reverify/', views.reverify_video, name='reverify_video'),
     path('dashboard/', views.dashboard, name='dashboard'),
 ]
 

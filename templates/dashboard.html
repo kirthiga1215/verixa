@@ -59,6 +59,26 @@
             padding: 20px 0;
         }
 
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hist-btn {
+            border: 1px solid var(--border);
+            background: rgba(8, 10, 28, 0.6);
+            color: var(--text-primary);
+            border-radius: 10px;
+            padding: 6px 10px;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .hist-btn:hover {
+            border-color: rgba(53, 232, 255, 0.55);
+        }
+
         .brand {
             letter-spacing: 0.14em;
             font-weight: 800;
@@ -68,6 +88,7 @@
         .nav-links {
             display: flex;
             gap: 10px;
+            flex-wrap: wrap;
         }
 
         .nav-links a {
@@ -83,6 +104,35 @@
         .nav-links a:hover {
             border-color: rgba(53, 232, 255, 0.55);
             box-shadow: 0 0 18px rgba(53, 232, 255, 0.33);
+        }
+
+        .quick-nav {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .quick-nav a {
+            display: block;
+            text-decoration: none;
+            color: var(--text-primary);
+            border: 1px solid rgba(123, 149, 255, 0.35);
+            border-radius: 12px;
+            padding: 12px;
+            background: rgba(8, 11, 31, 0.72);
+            transition: all 0.2s ease;
+        }
+
+        .quick-nav a:hover {
+            border-color: rgba(53, 232, 255, 0.65);
+            box-shadow: 0 0 18px rgba(53, 232, 255, 0.26);
+            transform: translateY(-1px);
+        }
+
+        .arrow {
+            color: var(--cyan);
+            margin-right: 8px;
+            font-weight: 900;
         }
 
         .panel {
@@ -132,7 +182,7 @@
 
         .filters {
             display: grid;
-            grid-template-columns: 1fr 190px 150px;
+            grid-template-columns: 1fr 190px 150px 150px;
             gap: 10px;
             align-items: center;
         }
@@ -159,6 +209,25 @@
 
         .filters button:hover {
             box-shadow: 0 8px 20px rgba(53, 232, 255, 0.33);
+        }
+
+        .filters .clear-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            border-radius: 10px;
+            border: 1px solid rgba(149, 174, 255, 0.3);
+            background: rgba(8, 11, 31, 0.72);
+            color: var(--text-primary);
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .filters .clear-btn:hover {
+            border-color: rgba(255, 79, 120, 0.6);
+            box-shadow: 0 0 14px rgba(255, 79, 120, 0.2);
         }
 
         table {
@@ -236,12 +305,14 @@
 
         @media (max-width: 980px) {
             .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .quick-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .filters { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 640px) {
             .topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
             .metrics { grid-template-columns: 1fr; }
+            .quick-nav { grid-template-columns: 1fr; }
             .panel { padding: 16px; }
             th:nth-child(2), td:nth-child(2) { display: none; }
             th:nth-child(5), td:nth-child(5) { display: none; }
@@ -251,12 +322,26 @@
 <body>
     <div class="container">
         <header class="topbar">
-            <div class="brand">VERIXA // FORENSICS DASHBOARD</div>
+            <div class="top-left">
+                <button class="hist-btn" type="button" onclick="history.back()"><-</button>
+                <button class="hist-btn" type="button" onclick="history.forward()">-></button>
+                <div class="brand">VERIXA // FORENSICS DASHBOARD</div>
+            </div>
             <nav class="nav-links">
-                <a href="/">Home</a>
-                <a href="/dashboard/">Dashboard</a>
+                <a href="/"><span class="arrow">-></span>Home</a>
+                <a href="/upload/"><span class="arrow">-></span>Upload</a>
+                <a href="/capture/"><span class="arrow">-></span>Capture</a>
+                <a href="/tamper-check/"><span class="arrow">-></span>Tamper Check</a>
+                <a href="/dashboard/"><span class="arrow">-></span>Dashboard</a>
             </nav>
         </header>
+
+        <section class="panel quick-nav">
+            <a href="/upload/"><span class="arrow">-></span>Go to Upload Verification</a>
+            <a href="/capture/"><span class="arrow">-></span>Go to Live Capture Verification</a>
+            <a href="/tamper-check/"><span class="arrow">-></span>Go to Tamper Check</a>
+            <a href="/"><span class="arrow">-></span>Back to Home</a>
+        </section>
 
         <section class="panel">
             <h1>Integrity Monitoring Dashboard</h1>
@@ -292,6 +377,7 @@
                     <option value="pending" {% if status_filter == "pending" %}selected{% endif %}>Pending</option>
                 </select>
                 <button type="submit">Apply Filters</button>
+                <a class="clear-btn" href="/dashboard/">Clear Filters</a>
             </form>
         </section>
 

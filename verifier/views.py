@@ -6,6 +6,7 @@ from django.conf import settings
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import render
+from django.utils import timezone
 from .models import SecureCredential, Video
 
 from .frame_extractor import extract_frames
@@ -48,6 +49,10 @@ def _file_sha256(path: str) -> str:
         for chunk in iter(lambda: fh.read(1024 * 1024), b""):
             hasher.update(chunk)
     return hasher.hexdigest()
+
+
+def _format_local_timestamp(value):
+    return timezone.localtime(value).strftime("%d %b %Y, %I:%M %p IST")
 
 
 def _process_video(video_obj):
@@ -109,32 +114,41 @@ def _process_video(video_obj):
         "ai_detection_status": ai_result["status"],
         "ai_risk_score": ai_result["risk_score"],
         "ai_reason": ai_result["reason"],
-        "timestamp": video_obj.uploaded_at,
+        "timestamp": _format_local_timestamp(video_obj.uploaded_at),
         "verified_video_url": _get_verified_video_url(video_obj),
     }
 
 
-def upload_video(request):
-    recent_captures = Video.objects.exclude(capture_id__isnull=True).order_by("-uploaded_at")[:20]
+def _processing_steps():
+    return [
+        "Extracting Frames...",
+        "Generating Hashes...",
+        "Building Merkle Tree...",
+        "Applying Digital Signature...",
+        "Final Integrity Verification...",
+    ]
 
+
+def _recent_verifications(limit=20):
+    recent = Video.objects.exclude(capture_id__isnull=True).order_by("-uploaded_at")[:limit]
+    return [
+        {
+            "verification_id": str(v.capture_id),
+            "name": v.video.name.split("/")[-1],
+            "uploaded_at": v.uploaded_at,
+        }
+        for v in recent
+    ]
+
+
+def home_page(request):
+    return render(request, "home.html")
+
+
+def upload_video(request):
     context = {
-        "active_page": "home",
-        "processing_steps": [
-            "Extracting Frames...",
-            "Generating Hashes...",
-            "Building Merkle Tree...",
-            "Applying Digital Signature...",
-            "Final Integrity Verification...",
-        ],
-        "recent_captures": [
-            {
-                "verification_id": str(v.capture_id),
-                "capture_id": str(v.capture_id),
-                "name": v.video.name.split("/")[-1],
-                "uploaded_at": v.uploaded_at,
-            }
-            for v in recent_captures
-        ],
+        "active_page": "upload",
+        "processing_steps": _processing_steps(),
     }
 
     if request.method == "POST":
@@ -145,15 +159,35 @@ def upload_video(request):
             context["error"] = "Please choose a video file before uploading."
 
         if video:
+            video_obj = None
             try:
                 video_obj = Video.objects.create(video=video)
                 result = _process_video(video_obj)
                 context.update(result)
                 context["success"] = "Your video is now secure."
             except Exception as exc:
+                if video_obj is not None:
+                    video_obj.delete()
                 context["error"] = f"Processing failed: {exc}"
 
-    return render(request, "upload.html", context)
+    return render(request, "upload_page.html", context)
+
+
+def capture_page(request):
+    context = {
+        "active_page": "capture",
+        "processing_steps": _processing_steps(),
+    }
+    return render(request, "capture_page.html", context)
+
+
+def tamper_check_page(request):
+    context = {
+        "active_page": "tamper",
+        "processing_steps": _processing_steps(),
+        "recent_verifications": _recent_verifications(),
+    }
+    return render(request, "tamper_page.html", context)
 
 
 def capture_video(request):
@@ -164,6 +198,7 @@ def capture_video(request):
     if not video:
         return JsonResponse({"error": "No captured video was received."}, status=400)
 
+    video_obj = None
     try:
         video_obj = Video.objects.create(video=video)
         result = _process_video(video_obj)
@@ -178,11 +213,13 @@ def capture_video(request):
                 "ai_detection_status": result["ai_detection_status"],
                 "ai_risk_score": result["ai_risk_score"],
                 "ai_reason": result["ai_reason"],
-                "timestamp": result["timestamp"].strftime("%Y-%m-%d %H:%M:%S"),
+                "timestamp": result["timestamp"],
                 "verified_video_url": result["verified_video_url"],
             }
         )
     except Exception as exc:
+        if video_obj is not None:
+            video_obj.delete()
         return JsonResponse({"error": f"Live capture processing failed: {exc}"}, status=400)
 
 
@@ -206,6 +243,7 @@ def reverify_video(request):
     if not original_signature or not original.merkle_root or not original.public_key:
         return JsonResponse({"error": "Original proof data is incomplete for this verification ID."}, status=400)
 
+    candidate = None
     try:
         candidate = Video.objects.create(video=candidate_video)
         candidate_hash = _file_sha256(candidate.video.path)
@@ -282,6 +320,10 @@ def reverify_video(request):
         )
     except Exception as exc:
         return JsonResponse({"error": f"Tamper check failed: {exc}"}, status=400)
+    finally:
+        # Candidate upload is temporary for comparison and should not pollute dashboard history.
+        if candidate is not None:
+            candidate.delete()
 
 
 def dashboard(request):
@@ -295,7 +337,10 @@ def dashboard(request):
 
     processed_videos = []
     for item in videos_qs:
-        status = "PENDING"
+        if not item.merkle_root or not item.public_key:
+            continue
+
+        status = item.ai_detection_status or "PENDING"
 
         signature_to_verify = _get_stored_signature(item)
 
@@ -321,7 +366,7 @@ def dashboard(request):
             {
                 "name": item.video.name.split("/")[-1],
                 "capture_id": str(item.capture_id),
-                "uploaded_at": item.uploaded_at,
+                "uploaded_at": _format_local_timestamp(item.uploaded_at),
                 "status": status,
                 "ai_detection_status": item.ai_detection_status or "UNAVAILABLE",
                 "ai_risk_score": item.ai_risk_score,
