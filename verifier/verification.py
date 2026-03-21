@@ -23,3 +23,12 @@ def verify_video(video_path, stored_root, public_key, signature):
         return "AUTHENTIC ✅"
     except:
         return "SIGNATURE INVALID ❌"
+
+
+def verify_hash_signature(hash_value, public_key, signature):
+    vk = VerifyingKey.from_string(bytes.fromhex(public_key), curve=SECP256k1)
+    try:
+        vk.verify(bytes.fromhex(signature), hash_value.encode())
+        return "AUTHENTIC ✅"
+    except Exception:
+        return "SIGNATURE INVALID ❌"

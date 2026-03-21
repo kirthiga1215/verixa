@@ -6,8 +6,9 @@
     <title>Verixa Dashboard</title>
     <style>
         :root {
-            --bg-primary: #06070f;
-            --bg-secondary: #0f1330;
+            --bg-primary: #040714;
+            --bg-secondary: #090f2a;
+            --bg-tertiary: #1b0039;
             --glass: rgba(13, 17, 40, 0.62);
             --text-primary: #f4f7ff;
             --text-secondary: #99a3d1;
@@ -30,7 +31,7 @@
             background:
                 radial-gradient(circle at 15% 10%, rgba(53, 232, 255, 0.15), transparent 30%),
                 radial-gradient(circle at 88% 80%, rgba(159, 109, 255, 0.18), transparent 30%),
-                linear-gradient(140deg, var(--bg-primary), var(--bg-secondary));
+                linear-gradient(140deg, var(--bg-primary), var(--bg-secondary), var(--bg-tertiary));
             min-height: 100vh;
         }
 
@@ -42,6 +43,26 @@
             background-image: linear-gradient(rgba(112, 136, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(112, 136, 255, 0.06) 1px, transparent 1px);
             background-size: 42px 42px;
             opacity: 0.35;
+            animation: gridShift 10s linear infinite;
+        }
+
+        .matrix-floor {
+            position: fixed;
+            left: -10%;
+            bottom: -38%;
+            width: 120%;
+            height: 62%;
+            background-image: linear-gradient(rgba(0, 230, 255, 0.28) 2px, transparent 2px), linear-gradient(90deg, rgba(0, 230, 255, 0.2) 2px, transparent 2px);
+            background-size: 58px 58px;
+            transform: perspective(560px) rotateX(67deg);
+            opacity: 0.21;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes gridShift {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(42px); }
         }
 
         .container {
@@ -182,7 +203,7 @@
 
         .filters {
             display: grid;
-            grid-template-columns: 1fr 190px 150px 150px;
+            grid-template-columns: 1fr 190px 150px;
             gap: 10px;
             align-items: center;
         }
@@ -211,21 +232,21 @@
             box-shadow: 0 8px 20px rgba(53, 232, 255, 0.33);
         }
 
-        .filters .clear-btn {
+        .delete-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            text-decoration: none;
             border-radius: 10px;
             border: 1px solid rgba(149, 174, 255, 0.3);
             background: rgba(8, 11, 31, 0.72);
             color: var(--text-primary);
-            padding: 10px 12px;
-            font-size: 0.95rem;
+            padding: 8px 11px;
+            font-size: 0.88rem;
             font-weight: 700;
+            cursor: pointer;
         }
 
-        .filters .clear-btn:hover {
+        .delete-btn:hover {
             border-color: rgba(255, 79, 120, 0.6);
             box-shadow: 0 0 14px rgba(255, 79, 120, 0.2);
         }
@@ -320,6 +341,7 @@
     </style>
 </head>
 <body>
+    <div class="matrix-floor"></div>
     <div class="container">
         <header class="topbar">
             <div class="top-left">
@@ -328,7 +350,7 @@
                 <div class="brand">VERIXA // FORENSICS DASHBOARD</div>
             </div>
             <nav class="nav-links">
-                <a href="/"><span class="arrow">-></span>Home</a>
+                <a href="/home/"><span class="arrow">-></span>Home</a>
                 <a href="/upload/"><span class="arrow">-></span>Upload</a>
                 <a href="/capture/"><span class="arrow">-></span>Capture</a>
                 <a href="/tamper-check/"><span class="arrow">-></span>Tamper Check</a>
@@ -340,7 +362,7 @@
             <a href="/upload/"><span class="arrow">-></span>Go to Upload Verification</a>
             <a href="/capture/"><span class="arrow">-></span>Go to Live Capture Verification</a>
             <a href="/tamper-check/"><span class="arrow">-></span>Go to Tamper Check</a>
-            <a href="/"><span class="arrow">-></span>Back to Home</a>
+            <a href="/home/"><span class="arrow">-></span>Back to Home</a>
         </section>
 
         <section class="panel">
@@ -377,7 +399,6 @@
                     <option value="pending" {% if status_filter == "pending" %}selected{% endif %}>Pending</option>
                 </select>
                 <button type="submit">Apply Filters</button>
-                <a class="clear-btn" href="/dashboard/">Clear Filters</a>
             </form>
         </section>
 
@@ -392,6 +413,7 @@
                         <th>Integrity Status</th>
                         <th>AI/Deepfake</th>
                         <th>Verified Output</th>
+                        <th>Clear</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -429,6 +451,14 @@
                             {% else %}
                             Pending
                             {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="/dashboard/delete-item/" onsubmit="return confirm('Delete this list item?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="video_id" value="{{ item.id }}">
+                                <input type="hidden" name="capture_id" value="{{ item.capture_id }}">
+                                <button type="submit" class="delete-btn">Clear</button>
+                            </form>
                         </td>
                     </tr>
                     {% endfor %}

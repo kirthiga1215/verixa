@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verixa - Access Gateway</title>
+    <style>
+        :root {
+            --bg1: #040714;
+            --bg2: #090f2a;
+            --bg3: #1b0039;
+            --cyan: #00e6ff;
+            --blue: #2f7dff;
+            --magenta: #ff3df2;
+            --ink: #dff8ff;
+            --danger: #ff5f85;
+            --ok: #77ffc1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", sans-serif;
+
+            background:
+                radial-gradient(circle at 20% 30%, rgba(0, 255, 255, 0.15), transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 0, 255, 0.15), transparent 40%),
+                linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+
+            background-size: cover;
+            overflow: hidden;
+            position: relative;
+            color: var(--ink);
+            display: grid;
+            place-items: center;
+            padding: 20px;
+        }
+
+        body::after {
+            content: "";
+            position: absolute;
+            inset: -30%;
+            background:
+                linear-gradient(120deg, transparent 42%, rgba(0, 230, 255, 0.1) 52%, transparent 62%),
+                linear-gradient(300deg, transparent 40%, rgba(255, 61, 242, 0.09) 50%, transparent 60%);
+            animation: streaks 12s linear infinite;
+            pointer-events: none;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+
+            background-image:
+                linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+
+            background-size: 50px 50px;
+            animation: moveGrid 10s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes moveGrid {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(50px);
+            }
+        }
+
+        .block {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--cyan);
+            box-shadow: 0 0 15px var(--cyan);
+            animation: float 8s infinite ease-in-out;
+            z-index: 1;
+        }
+
+        .block:nth-child(1) {
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .block:nth-child(2) {
+            top: 60%;
+            left: 80%;
+            animation-delay: 2s;
+        }
+
+        .block:nth-child(3) {
+            top: 40%;
+            left: 50%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px) rotate(0deg);
+                opacity: 0.6;
+            }
+            50% {
+                transform: translateY(-40px) rotate(180deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(0px) rotate(360deg);
+                opacity: 0.6;
+            }
+        }
+
+        .layout {
+            width: min(1040px, 94vw);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            z-index: 2;
+        }
+
+        .left-panel {
+            border-radius: 18px;
+            border: 1px solid rgba(0, 230, 255, 0.32);
+            background: rgba(8, 15, 45, 0.55);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 34px rgba(0, 230, 255, 0.18);
+            padding: 34px;
+            display: grid;
+            align-content: center;
+        }
+
+        .left-panel h2 {
+            margin: 0;
+            font-size: 32px;
+            color: var(--cyan);
+            text-shadow: 0 0 20px var(--cyan);
+            letter-spacing: 0.08em;
+        }
+
+        .lock {
+            margin: 14px 0;
+            font-size: 70px;
+            color: #7af0ff;
+            text-shadow: 0 0 24px #00e6ff;
+        }
+
+        .left-panel p {
+            color: #b5c8ee;
+            line-height: 1.5;
+        }
+
+        .mini-cubes {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .mini-cube {
+            width: 14px;
+            height: 14px;
+            border: 1px solid var(--cyan);
+            box-shadow: 0 0 12px var(--cyan);
+            animation: float 6s infinite ease-in-out;
+        }
+
+        .mini-cube:nth-child(2) { animation-delay: 1s; }
+        .mini-cube:nth-child(3) { animation-delay: 2s; }
+        .mini-cube:nth-child(4) { animation-delay: 3s; }
+
+        .login-box {
+            position: relative;
+            width: 100%;
+            z-index: 2;
+
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+
+            padding: 30px;
+            border-radius: 15px;
+
+            box-shadow: 0 0 25px rgba(0, 230, 255, 0.3);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 40px;
+            color: var(--cyan);
+            text-shadow: 0 0 20px var(--cyan);
+            margin: 0 0 16px;
+            letter-spacing: 0.08em;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin: 0 0 20px;
+            color: #c7d4ff;
+            font-size: 14px;
+        }
+
+        .toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            border: 1px solid rgba(0, 230, 255, 0.4);
+            background: rgba(9, 16, 52, 0.6);
+            color: #bceeff;
+            border-radius: 8px;
+            padding: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .tab.active {
+            background: linear-gradient(120deg, rgba(0, 230, 255, 0.35), rgba(0, 190, 255, 0.2));
+            box-shadow: 0 0 12px rgba(0, 230, 255, 0.5);
+            color: #e8fbff;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid rgba(0, 230, 255, 0.4);
+            border-radius: 9px;
+            background: rgba(7, 13, 45, 0.7);
+            color: #e8fbff;
+            padding: 12px;
+            outline: none;
+        }
+
+        input:focus {
+            box-shadow: 0 0 0 2px rgba(0, 230, 255, 0.3);
+        }
+
+        .submit-btn {
+            margin-top: 4px;
+            border: 0;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #00131f;
+            background: linear-gradient(120deg, #00e6ff, #8ef4ff);
+        }
+
+        .response {
+            margin-top: 14px;
+            min-height: 18px;
+            font-size: 13px;
+        }
+
+        .response.ok {
+            color: var(--ok);
+        }
+
+        .response.error {
+            color: var(--danger);
+        }
+
+        .token-box {
+            margin-top: 14px;
+            padding: 10px;
+            border: 1px dashed rgba(0, 230, 255, 0.5);
+            border-radius: 8px;
+            font-size: 12px;
+            word-break: break-all;
+            background: rgba(5, 10, 35, 0.7);
+            display: none;
+        }
+
+        .top-link {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 2;
+            color: #dbf6ff;
+            text-decoration: none;
+            border: 1px solid rgba(0, 230, 255, 0.5);
+            background: rgba(8, 14, 43, 0.68);
+            border-radius: 9px;
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        @keyframes streaks {
+            0% { transform: translate3d(-8%, -8%, 0); }
+            100% { transform: translate3d(8%, 8%, 0); }
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="block"></div>
+    <div class="block"></div>
+    <div class="block"></div>
+    <div class="block" style="top: 16%; left: 74%; animation-delay: 1s;"></div>
+    <div class="block" style="top: 74%; left: 22%; animation-delay: 3s;"></div>
+
+    <main class="layout">
+        <section class="left-panel">
+            <h2>VERIXA</h2>
+            <div class="lock">&#128274;</div>
+            <p>Futuristic cyber-security gateway for tamper-proof evidence verification. Authenticate, then enter the trust dashboard.</p>
+            <div class="mini-cubes">
+                <span class="mini-cube"></span>
+                <span class="mini-cube"></span>
+                <span class="mini-cube"></span>
+                <span class="mini-cube"></span>
+            </div>
+        </section>
+
+        <section class="login-box">
+            <h1 class="title">VERIXA</h1>
+            <p class="subtitle">JWT Authentication Portal</p>
+
+            <div class="toggle">
+                <button id="signinTab" type="button" class="tab active">Sign In</button>
+                <button id="signupTab" type="button" class="tab">Sign Up</button>
+            </div>
+
+            <form id="authForm">
+                <input id="username" name="username" type="text" placeholder="Username" required>
+                <input id="password" name="password" type="password" placeholder="Password" required>
+                <button id="submitBtn" type="submit" class="submit-btn">Sign In</button>
+            </form>
+
+            <div id="response" class="response"></div>
+            <div id="tokenBox" class="token-box"></div>
+        </section>
+    </main>
+
+    <script>
+        const signinTab = document.getElementById("signinTab");
+        const signupTab = document.getElementById("signupTab");
+        const submitBtn = document.getElementById("submitBtn");
+        const authForm = document.getElementById("authForm");
+        const responseEl = document.getElementById("response");
+        const tokenBox = document.getElementById("tokenBox");
+
+        let mode = "signin";
+
+        function setMode(nextMode) {
+            mode = nextMode;
+            const isSignin = mode === "signin";
+
+            signinTab.classList.toggle("active", isSignin);
+            signupTab.classList.toggle("active", !isSignin);
+            submitBtn.textContent = isSignin ? "Sign In" : "Sign Up";
+
+            responseEl.textContent = "";
+            responseEl.className = "response";
+            tokenBox.style.display = "none";
+            tokenBox.textContent = "";
+        }
+
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) {
+                return parts.pop().split(";").shift();
+            }
+            return "";
+        }
+
+        signinTab.addEventListener("click", () => setMode("signin"));
+        signupTab.addEventListener("click", () => setMode("signup"));
+
+        authForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+
+            if (!username || !password) {
+                responseEl.textContent = "Username and password are required.";
+                responseEl.className = "response error";
+                return;
+            }
+
+            const endpoint = mode === "signin" ? "/api/auth/signin/" : "/api/auth/signup/";
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken")
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error || "Authentication failed.");
+                }
+
+                const token = data.token || "";
+                localStorage.setItem("verixa_jwt", token);
+
+                responseEl.textContent = data.message + " Token saved in browser localStorage.";
+                responseEl.className = "response ok";
+
+                if (token) {
+                    tokenBox.style.display = "block";
+                    tokenBox.textContent = token;
+                }
+
+                setTimeout(() => {
+                    window.location.href = "/home/";
+                }, 900);
+            } catch (error) {
+                responseEl.textContent = error.message;
+                responseEl.className = "response error";
+                tokenBox.style.display = "none";
+            }
+        });
+    </script>
+</body>
+</html>
